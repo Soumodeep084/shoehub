@@ -31,7 +31,7 @@ export const HomeHeader = ({
       }
     };
     loadUnread().catch(() => undefined);
-  }, [getToken, fetchUnreadCount]);
+  }, []);
 
   return (
     <View className="bg-white px-6 pt-2 pb-4">

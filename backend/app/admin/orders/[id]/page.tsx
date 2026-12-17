@@ -240,7 +240,7 @@ export default async function OrderDetailPage({
                     {order.events.map((event) => (
                       <div key={event.id} className="relative">
                         {/* Timeline dot */}
-                        <span className="absolute -left-[21.5px] top-1 flex h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
+                        <span className="absolute left-[-21.5px] top-1 flex h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" />
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-xs font-bold text-foreground">

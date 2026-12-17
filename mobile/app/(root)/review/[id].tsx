@@ -1,8 +1,9 @@
-import { useMemo, useState , useEffect} from "react";
+import { useMemo, useState, useEffect } from "react";
+import "react-native-image-viewing"
 import ImageViewing from "react-native-image-viewing";
-import { ActivityIndicator, Image, ScrollView, Text, View , TouchableOpacity } from "react-native";
+import { ActivityIndicator, Image, ScrollView, Text, View, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams , useRouter} from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { useReviewStore } from "@/store/reviewStore";
@@ -15,8 +16,6 @@ function ReviewVideo({ uri }: { uri: string }) {
   return (
     <VideoView
       player={player}
-      allowsFullscreen
-      allowsPictureInPicture
       nativeControls
       style={{
         width: "100%",

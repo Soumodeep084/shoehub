@@ -267,7 +267,7 @@ export function DeliveryAssign({
                   value={overrideReason}
                   onChange={(e) => setOverrideReason(e.target.value)}
                   disabled={isPending}
-                  className="text-xs min-h-[60px]"
+                  className="text-xs min-h-15"
                 />
 
                 <Button

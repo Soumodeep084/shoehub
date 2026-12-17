@@ -48,6 +48,9 @@ model User {
   couponUsages CouponUsage[]
   notifications Notification[]
   notificationPreference NotificationPreference?
+  conversations ChatConversation[]
+  chatUsages    ChatUsage[]
+  chatRateLimit ChatRateLimit?
 
   @@index([clerkId])
   @@index([email])
@@ -505,3 +508,75 @@ model BankOffer {
   @@index([categoryId])
   @@map("bank_offers")
 }
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model ChatConversation {
+  id        String        @id @default(uuid())
+  userId    String
+  title     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid())
+  conversationId String
+  role           ChatRole
+  content        String           @db.Text
+  metadata       Json?
+  createdAt      DateTime         @default(now())
+
+  conversation ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+model ChatUsage {
+  id               String   @id @default(uuid())
+  userId           String
+  date             String   // YYYY-MM-DD
+  requestCount     Int      @default(0)
+  tokenCount       Int      @default(0) // Legacy total token count
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@map("chat_usages")
+}
+
+model ChatRateLimit {
+  userId         String   @id
+  activeRequests Int      @default(0)
+  lastActiveAt   DateTime @default(now())
+  tokens         Float    @default(20)
+  lastTokenAt    DateTime @default(now())
+  minuteWindow   String?  // e.g. "2026-10-16T13:50"
+  minuteCount    Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chat_rate_limits")
+}
+
+

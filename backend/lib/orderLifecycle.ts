@@ -1,6 +1,9 @@
 import type Stripe from "stripe";
 import type { Prisma } from "@prisma/client";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type TransactionClient = Prisma.TransactionClient | any;
+
 export type OrderStatusValue =
   | "PENDING"
   | "CONFIRMED"
@@ -166,7 +169,7 @@ export function getNotificationCopy(status: OrderStatusValue) {
   }
 }
 
-export async function ensureNotificationPreference(db: Prisma.TransactionClient, userId: string) {
+export async function ensureNotificationPreference(db: TransactionClient, userId: string) {
   const existing = await db.notificationPreference.findUnique({ where: { userId } });
   if (existing) return existing;
 
@@ -176,7 +179,7 @@ export async function ensureNotificationPreference(db: Prisma.TransactionClient,
 }
 
 export async function sendNotification(
-  db: Prisma.TransactionClient,
+  db: TransactionClient,
   params: {
     userId: string;
     type: NotificationTypeValue;
@@ -209,13 +212,13 @@ export async function sendNotification(
       type: params.type,
       title: params.title,
       body: params.body,
-      data: params.data ?? undefined,
+      data: (params.data as Prisma.InputJsonValue) ?? undefined,
     },
   });
 }
 
 export async function appendOrderEvent(
-  db: Prisma.TransactionClient,
+  db: TransactionClient,
   params: {
     orderId: string;
     status: OrderStatusValue;
@@ -234,7 +237,7 @@ export async function appendOrderEvent(
 }
 
 export async function notifyOrderStatusChange(
-  db: Prisma.TransactionClient,
+  db: TransactionClient,
   params: {
     userId: string;
     orderId: string;
@@ -254,7 +257,7 @@ export async function notifyOrderStatusChange(
 }
 
 export async function reserveOrderInventory(
-  db: Prisma.TransactionClient,
+  db: TransactionClient,
   cartItems: { variantId: string; quantity: number }[]
 ) {
   for (const item of cartItems) {
@@ -266,7 +269,7 @@ export async function reserveOrderInventory(
 }
 
 export async function restoreOrderInventory(
-  db: Prisma.TransactionClient,
+  db: TransactionClient,
   orderItems: { variantId: string; quantity: number }[]
 ) {
   for (const item of orderItems) {

@@ -1,18 +1,14 @@
 import { useEffect, useRef } from "react";
 import { AppState, AppStateStatus } from "react-native";
-import * as Notifications from "expo-notifications";
 import { useAuth } from "@clerk/expo";
-import { useRouter } from "expo-router";
 import { useNotificationStore } from "@/store/notificationStore";
 
 export function usePushNotifications() {
   const { getToken, isSignedIn } = useAuth();
-  const router = useRouter();
   const fetchNotifications = useNotificationStore((state) => state.fetchNotifications);
   const fetchUnreadCount = useNotificationStore((state) => state.fetchUnreadCount);
-  const lastNotificationIdRef = useRef<string | null>(null);
 
-  // Keep unstable functions in refs to avoid triggering effect restarts
+  // Keep latest function references in refs to avoid restarting timers
   const getTokenRef = useRef(getToken);
   const fetchNotificationsRef = useRef(fetchNotifications);
   const fetchUnreadCountRef = useRef(fetchUnreadCount);
@@ -23,73 +19,51 @@ export function usePushNotifications() {
     fetchUnreadCountRef.current = fetchUnreadCount;
   }, [getToken, fetchNotifications, fetchUnreadCount]);
 
-  // 1. Configure local notification popups
-  useEffect(() => {
-    Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowAlert: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true,
-        shouldShowBanner: true,
-        shouldShowList: true,
-      }),
-    });
-
-    async function checkPermissions() {
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
-      let finalStatus = existingStatus;
-      if (existingStatus !== "granted") {
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-      }
-    }
-    checkPermissions().catch(console.error);
-
-    const responseSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      const orderId = response.notification.request.content.data?.orderId;
-      if (orderId) {
-        router.push(`/order/order-details?id=${orderId}` as any);
-      }
-    });
-
-    return () => {
-      responseSubscription.remove();
-    };
-  }, [router]);
-
-  // 2. Fetch notifications on initial load/sign-in, and whenever app is reopened (foregrounded)
   useEffect(() => {
     if (!isSignedIn) return;
 
     let isMounted = true;
 
-    async function loadNotifications() {
+    async function syncInAppNotifications() {
       try {
         const token = await getTokenRef.current();
         if (!token || !isMounted) return;
 
-        await fetchNotificationsRef.current(token);
-        await fetchUnreadCountRef.current(token);
+        await Promise.allSettled([
+          fetchNotificationsRef.current(token),
+          fetchUnreadCountRef.current(token),
+        ]);
       } catch (err) {
-        console.error("Error loading notifications in hook:", err);
+        // Silently handle transient network issues without crashing UI
+        console.warn("[InAppNotifications] sync error:", err);
       }
     }
 
-    // Initial load
-    loadNotifications().catch(console.error);
+    // 1. Initial sync on sign-in
+    syncInAppNotifications();
 
-    // App state listener (for app reopens)
-    const handleAppStateChange = async (nextAppState: AppStateStatus) => {
+    // 2. Sync whenever app returns to foreground (re-opened)
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (nextAppState === "active") {
-        await loadNotifications();
+        syncInAppNotifications();
       }
     };
-
     const subscription = AppState.addEventListener("change", handleAppStateChange);
+
+    // 3. Periodic polling every 5 mins while active so the bell icon updates live
+    const interval = setInterval(() => {
+      if (AppState.currentState === "active") {
+        syncInAppNotifications();
+      }
+    }, 300000);
 
     return () => {
       isMounted = false;
       subscription.remove();
+      clearInterval(interval);
     };
   }, [isSignedIn]);
 }
+
+// Export alias for clarity
+export const useInAppNotifications = usePushNotifications;

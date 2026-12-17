@@ -6,9 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
-  Image,
   Linking,
-  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useFocusEffect } from "expo-router";
@@ -80,17 +78,17 @@ export default function DeliveriesTabScreen() {
     setRefreshing(false);
   };
 
-  const handleCallCustomer = (phone: string) => {
-    if (!phone) return;
-    Linking.openURL(`tel:${phone}`).catch((err) => {
-      console.error("Failed to open dialer:", err);
-      Toast.show({
-        type: "error",
-        text1: "Error",
-        text2: "Could not open dialer",
-      });
-    });
-  };
+  // const handleCallCustomer = (phone: string) => {
+  //   if (!phone) return;
+  //   Linking.openURL(`tel:${phone}`).catch((err) => {
+  //     console.error("Failed to open dialer:", err);
+  //     Toast.show({
+  //       type: "error",
+  //       text1: "Error",
+  //       text2: "Could not open dialer",
+  //     });
+  //   });
+  // };
 
   const handleAcceptOrder = async (orderId: string) => {
     try {

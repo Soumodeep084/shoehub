@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
